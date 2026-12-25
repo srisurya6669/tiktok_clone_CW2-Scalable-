@@ -60,6 +60,22 @@ describe("content moderation", () => {
   it("still posts when Content Safety is unavailable", async () => {
     assert.equal((await post(viewer, "hello")).status, 201);
   });
+
+  it("blocks swearing found by Translator's profanity filter", async () => {
+    translator.detectProfanity.mock.mockImplementationOnce(async () => true);
+    const res = await post(viewer, "swear words");
+    assert.equal(res.status, 422);
+    assert.deepEqual(res.body.categories, ["Profanity"]);
+    assert.equal(translator.detectProfanity.mock.calls[0].arguments[0], "swear words");
+
+    const list = await request(app).get(`/api/videos/${video.id}/comments`).set(auth(viewer));
+    assert.equal(list.body.comments.length, 0);
+  });
+
+  it("posts when the profanity filter finds nothing", async () => {
+    translator.detectProfanity.mock.mockImplementationOnce(async () => false);
+    assert.equal((await post(viewer, "nice")).status, 201);
+  });
 });
 
 describe("language analysis", () => {

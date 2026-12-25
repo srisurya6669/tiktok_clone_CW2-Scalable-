@@ -33,7 +33,11 @@ const language = {
   redactPii: mock.fn(async () => null),
 };
 const contentSafety = { isConfigured: true, check: mock.fn(async () => null) };
-const translator = { isConfigured: true, translate: mock.fn(async () => null) };
+const translator = {
+  isConfigured: true,
+  translate: mock.fn(async () => null),
+  detectProfanity: mock.fn(async () => null),
+};
 const videoAnalysis = { analyzeVideo: mock.fn(async () => {}) };
 
 // Put the fakes in Node's module cache so the app loads them instead of the real services.

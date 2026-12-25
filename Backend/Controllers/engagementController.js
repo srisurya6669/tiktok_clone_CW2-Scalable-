@@ -132,7 +132,18 @@ exports.addComment = async (req, res) => {
     }
 
     // 1. Moderation: harmful comments are rejected before anything is saved.
-    const safety = await contentSafety.check(text);
+    // Content Safety scores hate, sexual, violence and self-harm but not swearing,
+    // so Translator's profanity filter runs alongside it.
+    const [safety, profane] = await Promise.all([
+      contentSafety.check(text),
+      translator.detectProfanity(text),
+    ]);
+    if (profane) {
+      return res.status(422).json({
+        message: "Your comment was blocked because it contains offensive language",
+        categories: ["Profanity"],
+      });
+    }
     if (safety?.blocked) {
       return res.status(422).json({
         message: "Your comment was blocked because it may contain harmful content",
