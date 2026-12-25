@@ -1,10 +1,14 @@
 # Runs the automated tests. Also called by deploy.yml so a push to main only deploys if tests pass.
+# Also runs every night, so failures from dependency or platform changes show up even without a push.
 name: CI
 on:
   push:
     branches-ignore: [main]
   pull_request:
   workflow_call:
+  schedule:
+    - cron: "0 2 * * *"   # 02:00 UTC daily
+  workflow_dispatch:
 
 jobs:
   backend:
